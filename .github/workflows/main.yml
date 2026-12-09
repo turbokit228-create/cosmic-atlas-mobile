@@ -1,0 +1,36 @@
+
+name: Build Cosmic Atlas APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.2.2
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Prepare Godot
+        run: |
+          mkdir -p ~/.config
+          mkdir -p ~/.local/share/godot/export_templates
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.2.2.stable ~/.local/share/godot/export_templates/4.2.2.stable
+
+      - name: Create APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --export-debug "Android" build/CosmicAtlas.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cosmic-Atlas-APK
+          path: build/CosmicAtlas.apk
